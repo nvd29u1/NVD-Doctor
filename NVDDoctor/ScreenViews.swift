@@ -139,6 +139,7 @@ struct BiometricsView: View {
                 Button("Xác thực thử") { authenticate() }
                 Text("Chi tiết phần cứng Face ID (camera hồng ngoại, cụm chiếu điểm) không kiểm tra được bằng app thường. App chỉ xác nhận hệ thống nhận diện và xác thực được hay không.")
                     .font(.footnote).foregroundStyle(.secondary)
+                LiveContainerNote(text: "Trong LiveContainer, xác thực Face ID có thể bị iOS từ chối vì quyền thuộc app chủ. Xác thực không chạy thì cài thẳng để test mục này.")
             }
             Section { ResultButtons(id: "biometrics") }
         }
@@ -159,7 +160,9 @@ struct BiometricsView: View {
         let ctx = LAContext()
         var err: NSError?
         guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &err) else {
-            status = "Không dùng được: \(err?.localizedDescription ?? "không rõ")"
+            status = RuntimeEnvironment.isLiveContainer
+                ? "Không test được sinh trắc học trong LiveContainer (\(err?.localizedDescription ?? "không rõ")), cài thẳng để test mục này."
+                : "Không dùng được: \(err?.localizedDescription ?? "không rõ")"
             return
         }
         ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Kiểm tra sinh trắc học") { ok, error in

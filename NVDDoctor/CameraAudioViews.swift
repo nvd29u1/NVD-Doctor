@@ -30,7 +30,9 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
                 }
             }
         default:
-            errorText = "Chưa cấp quyền camera. Vào Cài đặt cấp quyền rồi mở lại."
+            errorText = RuntimeEnvironment.isLiveContainer
+                ? "Chưa cấp quyền camera cho LiveContainer. Vào Cài đặt cấp quyền camera cho LiveContainer rồi mở lại, hoặc cài thẳng để test mục này."
+                : "Chưa cấp quyền camera. Vào Cài đặt cấp quyền rồi mở lại."
         }
     }
 
@@ -58,6 +60,10 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     }
 
     func capture() {
+        guard session.isRunning, photoOutput.connection(with: .video) != nil else {
+            errorText = "Camera chưa sẵn sàng để chụp. Kiểm tra quyền camera rồi mở lại mục này."
+            return
+        }
         photoOutput.capturePhoto(with: AVCapturePhotoSettings(), delegate: self)
     }
 
@@ -142,6 +148,8 @@ struct CameraTestView: View {
                 .padding(.horizontal)
             Text("Chạm vào hình để lấy nét. Kiểm tra độ nét, đốm đen, rung hình.")
                 .font(.footnote).foregroundStyle(.secondary)
+            LiveContainerNote(text: "Quyền camera trong LiveContainer theo app chủ LiveContainer. Hình không lên thì cấp quyền camera cho LiveContainer, hoặc cài thẳng để test mục này.")
+                .padding(.horizontal)
             HStack {
                 Text("Zoom \(String(format: "%.1f", model.zoom))x")
                 Slider(value: Binding(get: { Double(model.zoom) }, set: { model.setZoom(CGFloat($0)) }),
@@ -235,7 +243,12 @@ final class MicModel: NSObject, ObservableObject, AVAudioRecorderDelegate {
         AVAudioSession.sharedInstance().requestRecordPermission { [weak self] granted in
             DispatchQueue.main.async {
                 guard let self else { return }
-                guard granted else { self.errorText = "Chưa cấp quyền micro."; return }
+                guard granted else {
+                    self.errorText = RuntimeEnvironment.isLiveContainer
+                        ? "Chưa cấp quyền micro cho LiveContainer. Vào Cài đặt cấp quyền micro cho LiveContainer rồi thử lại, hoặc cài thẳng để test mục này."
+                        : "Chưa cấp quyền micro."
+                    return
+                }
                 self.startRecord()
             }
         }
@@ -251,8 +264,19 @@ final class MicModel: NSObject, ObservableObject, AVAudioRecorderDelegate {
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue,
         ]
         recorder = try? AVAudioRecorder(url: url, settings: settings)
-        recorder?.isMeteringEnabled = true
-        recorder?.record()
+        guard let recorder else {
+            errorText = RuntimeEnvironment.isLiveContainer
+                ? "Không ghi âm được trong LiveContainer. Cài thẳng để test mục này."
+                : "Không khởi tạo được bộ ghi âm."
+            return
+        }
+        recorder.isMeteringEnabled = true
+        guard recorder.record() else {
+            errorText = RuntimeEnvironment.isLiveContainer
+                ? "Không ghi âm được trong LiveContainer. Cài thẳng để test mục này."
+                : "Không bắt đầu ghi âm được."
+            return
+        }
         recording = true
         timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             self?.recorder?.updateMeters()
@@ -288,6 +312,7 @@ struct MicTestView: View {
                 }
                 Text("Nói vài câu khi ghi, sau đó phát lại. Nghe rõ tiếng, không rè, không mất đoạn là đạt.")
                     .font(.footnote).foregroundStyle(.secondary)
+                LiveContainerNote(text: "Quyền micro trong LiveContainer theo app chủ LiveContainer. Ghi không được thì cấp quyền micro cho LiveContainer, hoặc cài thẳng để test mục này.")
             }
             Section { ResultButtons(id: "audio-mic") }
         }
@@ -305,6 +330,7 @@ struct VibrationView: View {
                 }
                 Text("Máy rung rõ, không kêu rè là đạt. Nhớ tắt chế độ im lặng nếu không thấy rung.")
                     .font(.footnote).foregroundStyle(.secondary)
+                LiveContainerNote(text: "Trong LiveContainer, lệnh rung có thể bị app chủ chặn. Bấm không thấy rung thì cài thẳng để test mục này.")
             }
             Section { ResultButtons(id: "vibration") }
         }

@@ -35,9 +35,20 @@ struct OverviewView: View {
                 InfoRow(label: "Hệ điều hành", value: "iOS \(UIDevice.current.systemVersion)")
                 InfoRow(label: "Thời gian chạy liên tục", value: uptimeText)
             }
+            Section("Môi trường chạy") {
+                InfoRow(label: "Trạng thái", value: RuntimeEnvironment.statusLine)
+                if RuntimeEnvironment.isLiveContainer {
+                    Text("Đang chạy khách trong LiveContainer: quyền camera/micro/vị trí/Bluetooth theo app chủ LiveContainer; NFC, module nâng cao (sandbox) và App Group không khả dụng; tiệm cận, rung, nút âm lượng, Face ID có thể không phản hồi. Các mục đó cài thẳng để test.")
+                        .font(.footnote).foregroundStyle(.orange)
+                }
+            }
             Section("Dung lượng") {
                 InfoRow(label: "Tổng dung lượng", value: byteText(totalCapacity))
                 InfoRow(label: "Còn trống", value: byteText(freeCapacity))
+                if RuntimeEnvironment.isLiveContainer {
+                    Text("Dung lượng đo theo vùng chứa của LiveContainer trên cùng ổ đĩa của máy.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             }
             Section("Pin") {
                 InfoRow(label: "Mức pin", value: battery.level >= 0 ? "\(Int(battery.level * 100))%" : "Không lấy được")
@@ -142,6 +153,7 @@ struct VolumeButtonsView: View {
                 InfoRow(label: "Mức âm hiện tại", value: "\(Int(volume * 100))%")
                 Text("Bấm nút tăng và giảm âm lượng ở cạnh máy. App ghi nhận mỗi lần mức âm thay đổi để xác nhận hai nút còn hoạt động. Nếu mức âm đã ở 0% hoặc 100% thì bấm nút ngược lại trước.")
                     .font(.footnote).foregroundStyle(.secondary)
+                LiveContainerNote(text: "Trong LiveContainer, thay đổi mức âm có thể không báo về app khách. Bấm nút không thấy ghi nhận thì cài thẳng để test mục này.")
             }
             if !changes.isEmpty {
                 Section("Đã ghi nhận") {

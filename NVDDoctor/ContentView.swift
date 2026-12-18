@@ -12,6 +12,9 @@ struct ContentView: View {
                         VStack(alignment: .leading) {
                             Text("NVD Doctor").font(.title2.bold())
                             Text(DeviceInfo.summaryLine()).font(.caption).foregroundStyle(.secondary)
+                            Text(RuntimeEnvironment.statusLine)
+                                .font(.caption)
+                                .foregroundStyle(RuntimeEnvironment.isLiveContainer ? .orange : .secondary)
                             Text("Đạt \(store.passCount)/\(allTests.count) · Không đạt \(store.failCount)")
                                 .font(.caption)
                         }

@@ -32,6 +32,10 @@ Tự dò lõi khả dụng theo bản iOS và chữ ký, không có lõi thì m�
 
 Các mục sau iOS không cấp API cho app thường nên ứng dụng ghi rõ không kiểm tra được, không hiển thị kết quả suy đoán: sức khỏe pin theo phần trăm chai, True Tone, cảm biến ánh sáng, chi tiết phần cứng Face ID. Đọc NFC cần entitlement riêng khi ký, bản ký bằng Apple ID thường có thể bị iOS từ chối phiên đọc.
 
+## Chạy trong LiveContainer
+
+Ứng dụng tự nhận diện đang chạy khách trong LiveContainer và hiện trạng thái ở màn hình chính, Tổng quan và trong báo cáo xuất ra. Trong LiveContainer: quyền camera/micro/vị trí/Bluetooth theo app chủ LiveContainer (cấp quyền cho LiveContainer trong Cài đặt), NFC và module nâng cao (sandbox) không khả dụng, tiệm cận/rung/nút âm lượng/Face ID có thể không phản hồi. Các mục đó ứng dụng ghi rõ cần cài thẳng để test, không crash.
+
 ## Cài đặt
 
-Tải `NVD-Doctor-v1.ipa` ở mục Releases, ký và cài bằng NVD Sideload, SideStore, AltStore hoặc TrollStore. Cấp quyền camera, micro, vị trí, Bluetooth khi ứng dụng hỏi để kiểm tra các mục tương ứng.
+Tải `NVD-Doctor-b2.ipa` ở mục Releases, ký và cài bằng NVD Sideload, SideStore, AltStore, TrollStore, hoặc nhập vào LiveContainer để chạy khách. Cấp quyền camera, micro, vị trí, Bluetooth khi ứng dụng hỏi để kiểm tra các mục tương ứng.

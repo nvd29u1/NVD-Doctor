@@ -1,4 +1,5 @@
 import SwiftUI
+import MachO
 
 @main
 struct NVDDoctorApp: App {
@@ -63,6 +64,10 @@ final class ResultsStore: ObservableObject {
         lines.append("BÁO CÁO KIỂM TRA MÁY — NVD Doctor")
         lines.append("Thời gian: \(DateFormatter.localizedString(from: Date(), dateStyle: .medium, timeStyle: .medium))")
         lines.append(DeviceInfo.summaryLine())
+        lines.append("Môi trường chạy: \(RuntimeEnvironment.statusLine)")
+        if RuntimeEnvironment.isLiveContainer {
+            lines.append("Lưu ý LiveContainer: quyền camera/micro/vị trí/Bluetooth theo app chủ LiveContainer; NFC, module nâng cao (sandbox) và App Group không khả dụng; tiệm cận, rung, nút âm lượng, Face ID có thể không phản hồi. Các mục đó cần cài thẳng để test.")
+        }
         lines.append("Kết quả: Đạt \(passCount)/\(allTests.count), Không đạt \(failCount)")
         lines.append("")
         var currentGroup = ""
@@ -114,6 +119,57 @@ struct InfoRow: View {
             Text(label).foregroundStyle(.secondary)
             Spacer()
             Text(value).multilineTextAlignment(.trailing)
+        }
+    }
+}
+
+/// Nhận diện môi trường chạy: cài thẳng hay chạy khách trong LiveContainer.
+/// Trong LiveContainer, quyền (camera/micro/vị trí/Bluetooth) thuộc về app
+/// chủ LiveContainer, App Group và entitlement NFC của app khách không được
+/// cấp, một số API (tiệm cận, rung, nút âm lượng, Face ID) có thể không
+/// phản hồi. App chỉ ghi rõ giới hạn, không crash, không treo.
+enum RuntimeEnvironment {
+    static let isLiveContainer: Bool = {
+        let paths = [
+            Bundle.main.bundlePath,
+            Bundle.main.executablePath ?? "",
+            NSHomeDirectory(),
+            FileManager.default.temporaryDirectory.path,
+        ]
+        if paths.contains(where: { $0.localizedCaseInsensitiveContains("LiveContainer") }) {
+            return true
+        }
+        if ProcessInfo.processInfo.environment.keys.contains(where: {
+            $0.localizedCaseInsensitiveContains("LiveContainer")
+        }) {
+            return true
+        }
+        for i in 0..<_dyld_image_count() {
+            if let name = _dyld_get_image_name(i),
+               String(cString: name).localizedCaseInsensitiveContains("LiveContainer") {
+                return true
+            }
+        }
+        return false
+    }()
+
+    static var statusLine: String {
+        isLiveContainer ? "Đang chạy trong LiveContainer" : "Đang chạy cài thẳng trên máy"
+    }
+
+    static func unavailableText(_ feature: String) -> String {
+        "Không test được \(feature) trong LiveContainer, cài thẳng để test mục này."
+    }
+}
+
+/// Dòng cảnh báo hiển thị khi chạy trong LiveContainer.
+struct LiveContainerNote: View {
+    let text: String
+    var body: some View {
+        if RuntimeEnvironment.isLiveContainer {
+            Label(text, systemImage: "exclamationmark.triangle.fill")
+                .font(.footnote)
+                .foregroundStyle(.orange)
         }
     }
 }

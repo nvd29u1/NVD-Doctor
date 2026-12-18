@@ -62,7 +62,10 @@ final class LocationModel: NSObject, ObservableObject, CLLocationManagerDelegate
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways: statusText = "Đã cấp quyền vị trí"
-        case .denied, .restricted: statusText = "Quyền vị trí bị từ chối"
+        case .denied, .restricted:
+            statusText = RuntimeEnvironment.isLiveContainer
+                ? "Quyền vị trí bị từ chối. Cấp quyền vị trí cho LiveContainer, hoặc cài thẳng để test mục này"
+                : "Quyền vị trí bị từ chối"
         default: statusText = "Chưa cấp quyền vị trí"
         }
     }
@@ -88,6 +91,7 @@ struct CompassView: View {
                 InfoRow(label: "Quyền", value: model.statusText)
                 Text("Xoay máy quanh trục đứng, số độ thay đổi mượt và chỉ đúng hướng là đạt. Tránh gần nam châm, loa, kim loại lớn.")
                     .font(.footnote).foregroundStyle(.secondary)
+                LiveContainerNote(text: "Quyền vị trí trong LiveContainer theo app chủ LiveContainer. La bàn không cập nhật thì cấp quyền vị trí cho LiveContainer, hoặc cài thẳng để test mục này.")
             }
             Section { ResultButtons(id: "sensors-compass") }
         }
@@ -107,6 +111,7 @@ struct GPSView: View {
                 InfoRow(label: "Quyền", value: model.statusText)
                 Text("Ra ngoài trời thoáng, độ chính xác thu hẹp dần xuống dưới 20 m là đạt.")
                     .font(.footnote).foregroundStyle(.secondary)
+                LiveContainerNote(text: "Quyền vị trí trong LiveContainer theo app chủ LiveContainer. Không lấy được tọa độ thì cấp quyền vị trí cho LiveContainer, hoặc cài thẳng để test mục này.")
             }
             Section { ResultButtons(id: "sensors-gps") }
         }
@@ -154,12 +159,14 @@ struct PressureView: View {
 struct ProximityView: View {
     @State private var near = false
     @State private var events: [String] = []
+    @State private var observer: NSObjectProtocol?
     var body: some View {
         List {
             Section("Cảm biến tiệm cận") {
                 InfoRow(label: "Trạng thái", value: near ? "Đang che gần" : "Không che")
                 Text("Dùng tay che vùng loa thoại phía trên màn hình rồi bỏ ra. Trạng thái đổi theo là đạt. Màn hình có thể tắt khi che, đó là dấu hiệu cảm biến hoạt động.")
                     .font(.footnote).foregroundStyle(.secondary)
+                LiveContainerNote(text: "Trong LiveContainer, cảm biến tiệm cận có thể không báo về app khách. Che không thấy đổi trạng thái thì cài thẳng để test mục này.")
             }
             if !events.isEmpty {
                 Section("Đã ghi nhận") {
@@ -171,11 +178,17 @@ struct ProximityView: View {
         .navigationTitle("Tiệm cận")
         .onAppear {
             UIDevice.current.isProximityMonitoringEnabled = true
-            NotificationCenter.default.addObserver(forName: UIDevice.proximityStateDidChangeNotification, object: nil, queue: .main) { _ in
-                near = UIDevice.current.proximityState
-                events.append(near ? "Che gần" : "Bỏ che")
+            if observer == nil {
+                observer = NotificationCenter.default.addObserver(forName: UIDevice.proximityStateDidChangeNotification, object: nil, queue: .main) { _ in
+                    near = UIDevice.current.proximityState
+                    events.append(near ? "Che gần" : "Bỏ che")
+                }
             }
         }
-        .onDisappear { UIDevice.current.isProximityMonitoringEnabled = false }
+        .onDisappear {
+            UIDevice.current.isProximityMonitoringEnabled = false
+            if let observer { NotificationCenter.default.removeObserver(observer) }
+            observer = nil
+        }
     }
 }

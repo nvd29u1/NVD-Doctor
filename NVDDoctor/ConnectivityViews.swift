@@ -92,7 +92,10 @@ final class BluetoothModel: NSObject, ObservableObject, CBCentralManagerDelegate
         switch central.state {
         case .poweredOn: stateText = "Bluetooth đang bật"
         case .poweredOff: stateText = "Bluetooth đang tắt"
-        case .unauthorized: stateText = "Chưa cấp quyền Bluetooth"
+        case .unauthorized:
+            stateText = RuntimeEnvironment.isLiveContainer
+                ? "Chưa cấp quyền Bluetooth cho LiveContainer"
+                : "Chưa cấp quyền Bluetooth"
         case .unsupported: stateText = "Máy không hỗ trợ Bluetooth"
         case .resetting: stateText = "Bluetooth đang khởi động lại"
         default: stateText = "Không rõ"
@@ -117,6 +120,7 @@ struct BluetoothView: View {
                     .disabled(model.scanning)
                 Text("Quét thấy thiết bị Bluetooth xung quanh là đạt. Bật/tắt Bluetooth trong Cài đặt rồi quay lại để kiểm tra trạng thái đổi theo.")
                     .font(.footnote).foregroundStyle(.secondary)
+                LiveContainerNote(text: "Quyền Bluetooth trong LiveContainer theo app chủ LiveContainer. Quét không ra thiết bị thì cấp quyền Bluetooth cho LiveContainer, hoặc cài thẳng để test mục này.")
             }
             if !model.devices.isEmpty {
                 Section("Thiết bị tìm thấy (\(model.devices.count))") {
@@ -137,6 +141,10 @@ final class NFCModel: NSObject, ObservableObject, NFCNDEFReaderSessionDelegate {
     private var session: NFCNDEFReaderSession?
 
     func start() {
+        if RuntimeEnvironment.isLiveContainer {
+            status = RuntimeEnvironment.unavailableText("NFC")
+            return
+        }
         guard supported else { status = "Máy không hỗ trợ đọc NFC"; return }
         session = NFCNDEFReaderSession(delegate: self, queue: nil, invalidateAfterFirstRead: true)
         session?.alertMessage = "Đưa thẻ NFC lại gần mặt lưng phía trên của máy"
@@ -171,9 +179,10 @@ struct NFCView: View {
         List {
             Section("NFC") {
                 InfoRow(label: "Hỗ trợ đọc thẻ", value: model.supported ? "Có" : "Không")
-                InfoRow(label: "Trạng thái", value: model.status)
+                InfoRow(label: "Trạng thái", value: RuntimeEnvironment.isLiveContainer ? RuntimeEnvironment.unavailableText("NFC") : model.status)
                 Button("Đọc thẻ NFC") { model.start() }
-                    .disabled(!model.supported)
+                    .disabled(!model.supported || RuntimeEnvironment.isLiveContainer)
+                LiveContainerNote(text: "Entitlement NFC của app khách không được cấp trong LiveContainer nên mục này không test được tại đây.")
                 Text("Đưa thẻ NFC, thẻ ngân hàng không tiếp xúc hoặc hộ chiếu gắn chip lại gần mặt lưng phía trên. Đọc được nội dung là đạt. Lưu ý: đọc NFC cần entitlement riêng khi ký app, bản ký Apple ID thường có thể bị iOS từ chối phiên đọc.")
                     .font(.footnote).foregroundStyle(.secondary)
             }

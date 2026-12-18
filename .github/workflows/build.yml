@@ -43,14 +43,14 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/NVDDoctor.app Payload/
-          zip -qry NVD-Doctor-v1.ipa Payload
-          ls -la NVD-Doctor-v1.ipa
-          shasum -a 256 NVD-Doctor-v1.ipa
+          zip -qry NVD-Doctor-b2.ipa Payload
+          ls -la NVD-Doctor-b2.ipa
+          shasum -a 256 NVD-Doctor-b2.ipa
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NVD-Doctor-v1
-          path: NVD-Doctor-v1.ipa
+          name: NVD-Doctor-b2
+          path: NVD-Doctor-b2.ipa
           if-no-files-found: error
           retention-days: 14

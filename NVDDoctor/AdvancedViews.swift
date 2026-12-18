@@ -36,6 +36,12 @@ enum SandboxCore {
 struct AdvancedHomeView: View {
     var body: some View {
         List {
+            if RuntimeEnvironment.isLiveContainer {
+                Section("LiveContainer") {
+                    Text("Module nâng cao (sandbox) không khả dụng trong LiveContainer: app khách không được cấp App Group và entitlement riêng, app không thử chạy lõi tại đây. Cài thẳng để dùng module này.")
+                        .font(.footnote).foregroundStyle(.orange)
+                }
+            }
             Section("Trạng thái lõi sandbox") {
                 InfoRow(label: "iOS hiện tại", value: UIDevice.current.systemVersion)
                 InfoRow(label: "App Group group.com.NVD.doctor",
@@ -69,6 +75,7 @@ struct AdvancedHomeView: View {
                 NavigationLink("Dung lượng + cache từng app") { ContainerSizesView() }
                 NavigationLink("Thông tin máy thật (MobileGestalt)") { MobileGestaltView() }
             }
+            .disabled(RuntimeEnvironment.isLiveContainer)
         }
         .navigationTitle("Nâng cao (sandbox)")
     }
@@ -132,6 +139,11 @@ struct CrashLogView: View {
     }
 
     private func load() {
+        if RuntimeEnvironment.isLiveContainer {
+            logs = []
+            errorText = "Module nâng cao không khả dụng trong LiveContainer, cài thẳng để test mục này."
+            return
+        }
         var found: [LogFile] = []
         var seen = Set<String>()
         for root in roots {
@@ -194,6 +206,11 @@ struct ContainerSizesView: View {
     }
 
     private func load() {
+        if RuntimeEnvironment.isLiveContainer {
+            apps = []
+            errorText = "Module nâng cao không khả dụng trong LiveContainer, cài thẳng để test mục này."
+            return
+        }
         guard apps.isEmpty, !loading else { return }
         loading = true
         DispatchQueue.global(qos: .userInitiated).async {
@@ -267,6 +284,11 @@ struct MobileGestaltView: View {
     }
 
     private func load() {
+        if RuntimeEnvironment.isLiveContainer {
+            rows = []
+            errorText = "Module nâng cao không khả dụng trong LiveContainer, cài thẳng để test mục này."
+            return
+        }
         for path in paths {
             guard let data = FileManager.default.contents(atPath: path),
                   let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
