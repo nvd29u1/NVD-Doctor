@@ -22,6 +22,8 @@ targets:
       properties:
         CFBundleDisplayName: NVD Doctor
         CFBundleName: NVDDoctor
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "2"
         UILaunchScreen: {}
         UIRequiresFullScreen: true
         UISupportedInterfaceOrientations:
