@@ -1,0 +1,42 @@
+name: NVDDoctor
+options:
+  bundleIdPrefix: com.NVD
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+targets:
+  NVDDoctor:
+    type: application
+    platform: iOS
+    sources:
+      - NVDDoctor
+    entitlements:
+      path: NVDDoctor/NVDDoctor.entitlements
+      properties:
+        com.apple.developer.nfc.readersession.formats:
+          - NDEF
+    info:
+      path: NVDDoctor/Info.plist
+      properties:
+        CFBundleDisplayName: NVD Doctor
+        CFBundleName: NVDDoctor
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSCameraUsageDescription: Ứng dụng dùng camera để kiểm tra camera trước, camera sau và đèn flash.
+        NSMicrophoneUsageDescription: Ứng dụng dùng micro để ghi âm kiểm tra rồi phát lại.
+        NSLocationWhenInUseUsageDescription: Ứng dụng dùng vị trí để kiểm tra GPS và la bàn.
+        NSBluetoothAlwaysUsageDescription: Ứng dụng dùng Bluetooth để kiểm tra trạng thái và quét thiết bị gần.
+        NSFaceIDUsageDescription: Ứng dụng dùng Face ID để kiểm tra xác thực sinh trắc học.
+        NFCReaderUsageDescription: Ứng dụng dùng NFC để đọc thẻ kiểm tra.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.NVD.doctor
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: false
+        ENABLE_PREVIEWS: false

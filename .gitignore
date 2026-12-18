@@ -1,0 +1,6 @@
+build/
+Payload/
+*.ipa
+NVDDoctor.xcodeproj/
+deliver/
+.DS_Store
