@@ -17,6 +17,7 @@ struct ContentView: View {
                         }
                     }
                     NavigationLink("Tổng kết và xuất báo cáo") { SummaryView() }
+                    NavigationLink("Nâng cao (sandbox): trạng thái lõi") { AdvancedHomeView() }
                 }
                 ForEach(groupedTests, id: \.0) { group, items in
                     Section(group) {
@@ -86,6 +87,9 @@ struct ContentView: View {
         case "buttons-volume": VolumeButtonsView()
         case "buttons-manual": ManualButtonsView()
         case "charging": ChargingView()
+        case "adv-logs": CrashLogView()
+        case "adv-containers": ContainerSizesView()
+        case "adv-gestalt": MobileGestaltView()
         default: OverviewView()
         }
     }

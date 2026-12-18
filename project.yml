@@ -13,6 +13,8 @@ targets:
     entitlements:
       path: NVDDoctor/NVDDoctor.entitlements
       properties:
+        com.apple.security.application-groups:
+          - group.com.NVD.doctor
         com.apple.developer.nfc.readersession.formats:
           - NDEF
     info:

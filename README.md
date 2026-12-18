@@ -21,6 +21,13 @@
 - **Sạc**: nhận diện trạng thái sạc, đo tốc độ tăng pin theo thời gian.
 - Mỗi mục có nút **Đạt / Không đạt**, trang tổng kết liệt kê toàn bộ kết quả và xuất báo cáo qua Share Sheet.
 
+## Module nâng cao (sandbox)
+
+Tự dò lõi khả dụng theo bản iOS và chữ ký, không có lõi thì mục nâng cao hiện rõ không khả dụng trên máy này, các mục test thường vẫn chạy bình thường. Chỉ đọc, không ghi/xoá file hệ thống, không đụng Accounts/iCloud. App Group khai sẵn: `group.com.NVD.doctor`.
+
+- **hotd0g** (iOS 15.0–27.3 RC): giao diện đọc log panic/crash và đo dung lượng + cache từng app đã sẵn sàng, mã lõi chưa tích hợp trong bản này.
+- **worse_query** (iOS 26.0–27.3 beta 1) và **evenworse_query** (PoC, cần App Group): mới dò/thử đọc MobileGestalt/SystemGroup, chưa tích hợp mã lõi. Không chạm được thì báo rõ, không hiển thị thông tin suy đoán.
+
 ## Giới hạn
 
 Các mục sau iOS không cấp API cho app thường nên ứng dụng ghi rõ không kiểm tra được, không hiển thị kết quả suy đoán: sức khỏe pin theo phần trăm chai, True Tone, cảm biến ánh sáng, chi tiết phần cứng Face ID. Đọc NFC cần entitlement riêng khi ký, bản ký bằng Apple ID thường có thể bị iOS từ chối phiên đọc.

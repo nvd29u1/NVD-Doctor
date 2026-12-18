@@ -46,6 +46,9 @@ let allTests: [TestItem] = [
     .init(id: "buttons-volume", title: "Nút tăng/giảm âm lượng", group: "Nút bấm"),
     .init(id: "buttons-manual", title: "Nút nguồn + gạt im lặng", group: "Nút bấm"),
     .init(id: "charging", title: "Sạc và tốc độ sạc", group: "Pin"),
+    .init(id: "adv-logs", title: "Nâng cao: log panic/crash", group: "Nâng cao (sandbox)"),
+    .init(id: "adv-containers", title: "Nâng cao: dung lượng từng app", group: "Nâng cao (sandbox)"),
+    .init(id: "adv-gestalt", title: "Nâng cao: MobileGestalt", group: "Nâng cao (sandbox)"),
 ]
 
 final class ResultsStore: ObservableObject {
