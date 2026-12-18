@@ -19,6 +19,8 @@ struct ContentView: View {
                                 .font(.caption)
                         }
                     }
+                    NavigationLink("Kiểm tra tổng thể (tự động)") { AutoCheckView() }
+                    NavigationLink("Kiểm tra linh kiện chính hãng") { GenuinePartsView() }
                     NavigationLink("Tổng kết và xuất báo cáo") { SummaryView() }
                     NavigationLink("Nâng cao (sandbox): trạng thái lõi") { AdvancedHomeView() }
                 }
@@ -69,6 +71,7 @@ struct ContentView: View {
     private func destination(for id: String) -> some View {
         switch id {
         case "overview": OverviewView()
+        case "genuine-parts": GenuinePartsView()
         case "screen-color": ColorTestView()
         case "screen-touch": TouchGridView()
         case "screen-multitouch": MultiTouchView()

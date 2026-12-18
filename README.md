@@ -20,6 +20,8 @@
 - **Nút bấm**: nút tăng/giảm âm lượng nhận diện tự động, nút nguồn và gạt im lặng ghi nhận thủ công.
 - **Sạc**: nhận diện trạng thái sạc, đo tốc độ tăng pin theo thời gian.
 - Mỗi mục có nút **Đạt / Không đạt**, trang tổng kết liệt kê toàn bộ kết quả và xuất báo cáo qua Share Sheet.
+- **Kiểm tra tổng thể (tự động)**: tự chạy các mục không cần thao tác tay (tổng quan máy, pin/sạc, dung lượng, gia tốc/con quay, la bàn, áp suất, GPS, Wi-Fi, Bluetooth, phát tiếng loa, gửi lệnh rung, Face ID khả dụng), hiện tiến độ từng mục, kết quả Đạt/Không đạt/Không kiểm tra được ghi vào Tổng kết và báo cáo. Mục cần tay (màn hình màu, cảm ứng, camera, micro, nút bấm) liệt kê riêng, không tự chấm đạt.
+- **Linh kiện chính hãng (pin/màn hình)**: app thường không có API công khai đọc lịch sử linh kiện. Ứng dụng thử các nguồn đọc được (MobileGestalt/SystemGroup, log hệ thống) và hiện đúng trạng thái Chính hãng/Không xác định được kèm nguồn dữ liệu, không suy đoán. Không xác định được thì hướng dẫn xem Cài đặt > Cài đặt chung > Giới thiệu > Lịch sử linh kiện và dịch vụ.
 
 ## Module nâng cao (sandbox)
 

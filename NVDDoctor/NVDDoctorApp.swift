@@ -25,6 +25,7 @@ struct TestItem: Identifiable {
 
 let allTests: [TestItem] = [
     .init(id: "overview", title: "Tổng quan máy", group: "Tổng quan"),
+    .init(id: "genuine-parts", title: "Linh kiện chính hãng (pin/màn hình)", group: "Tổng quan"),
     .init(id: "screen-color", title: "Màn hình: màu đơn sắc", group: "Màn hình"),
     .init(id: "screen-touch", title: "Màn hình: cảm ứng vẽ lưới", group: "Màn hình"),
     .init(id: "screen-multitouch", title: "Màn hình: đa điểm chạm", group: "Màn hình"),
@@ -54,7 +55,9 @@ let allTests: [TestItem] = [
 
 final class ResultsStore: ObservableObject {
     @Published var results: [String: TestResult] = [:]
+    @Published var notes: [String: String] = [:]
     func set(_ id: String, _ r: TestResult) { results[id] = r }
+    func setNote(_ id: String, _ note: String) { notes[id] = note }
     func get(_ id: String) -> TestResult { results[id] ?? .untested }
     var passCount: Int { results.values.filter { $0 == .pass }.count }
     var failCount: Int { results.values.filter { $0 == .fail }.count }
@@ -76,7 +79,9 @@ final class ResultsStore: ObservableObject {
                 currentGroup = t.group
                 lines.append("[\(currentGroup)]")
             }
-            lines.append("- \(t.title): \(get(t.id).rawValue)")
+            var line = "- \(t.title): \(get(t.id).rawValue)"
+            if let note = notes[t.id], !note.isEmpty { line += " (\(note))" }
+            lines.append(line)
         }
         lines.append("")
         lines.append("Mục không kiểm tra được bằng app thường: sức khỏe pin (phần trăm chai), True Tone, cảm biến ánh sáng, chi tiết phần cứng Face ID.")
